@@ -4,7 +4,11 @@ import { FormsModule } from "@angular/forms";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 
-const API = "http://localhost:3000";
+const API = (() => {
+  if (typeof window === "undefined") return "http://localhost:3000";
+  if (window.location.hostname === "localhost") return "http://localhost:3000";
+  return `${window.location.protocol}//${window.location.hostname}:3000`;
+})();
 
 @Component({
   selector: "app-root",

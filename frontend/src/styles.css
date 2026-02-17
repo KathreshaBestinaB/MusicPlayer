@@ -1,0 +1,23 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;500;600;700&display=swap");
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  background:
+    radial-gradient(40% 35% at 12% 6%, #ffdce9 0%, transparent 72%),
+    radial-gradient(32% 24% at 92% 90%, #f3c7d9 0%, transparent 70%),
+    linear-gradient(165deg, #211118 0%, #11090e 100%);
+}

@@ -1,0 +1,44 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: musicplayer-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: musicplayer
+      MYSQL_USER: music
+      MYSQL_PASSWORD: musicpass
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  backend:
+    build: ./backend
+    container_name: musicplayer-backend
+    environment:
+      PORT: 3000
+      JWT_SECRET: replace_me_with_a_long_random_string
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: music
+      DB_PASSWORD: musicpass
+      DB_NAME: musicplayer
+      UPLOAD_DIR: uploads
+      MAX_UPLOAD_MB: 50
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+    volumes:
+      - ./backend/uploads:/app/uploads
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mysql
+
+  frontend:
+    build: ./frontend
+    container_name: musicplayer-frontend
+    ports:
+      - "4200:4200"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:

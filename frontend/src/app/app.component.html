@@ -1,0 +1,122 @@
+<div class="spotify-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="dot"></div>
+      <h1>MusicPlayer</h1>
+    </div>
+    <p class="tagline">Stream your own collection.</p>
+
+    <section class="auth-card">
+      <h2>Account</h2>
+      <input placeholder="Email" [(ngModel)]="email" />
+      <input type="password" placeholder="Password" [(ngModel)]="password" />
+      <div class="auth-actions">
+        <button class="btn btn-main" (click)="login()">Login</button>
+        <button class="btn btn-subtle" (click)="register()">Register</button>
+      </div>
+      <p class="auth-error" *ngIf="authError">{{ authError }}</p>
+      <button class="btn btn-logout" *ngIf="token" (click)="logout()">Logout</button>
+    </section>
+
+    <section class="playlist-nav" *ngIf="token">
+      <h3>Your Playlists</h3>
+      <ul>
+        <li *ngFor="let p of playlists">{{ p.name }}</li>
+      </ul>
+    </section>
+  </aside>
+
+  <main class="content" *ngIf="token; else loginWall">
+    <header class="content-head">
+      <h2>Discover and Play</h2>
+      <p>Upload, search, and organize songs after sign-in.</p>
+    </header>
+
+    <section class="card">
+      <h3>Upload Track</h3>
+      <div class="upload-grid">
+        <input #title placeholder="Song title" />
+        <input #artist placeholder="Artist name" />
+        <input #file type="file" accept="audio/*" />
+      </div>
+      <button class="btn btn-main" (click)="uploadSong(file, title.value, artist.value)">Upload Song</button>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h3>Search Songs</h3>
+        <div class="search-box">
+          <div class="search-input-wrap">
+            <input
+              placeholder="Search title or artist"
+              [(ngModel)]="search"
+              (ngModelChange)="onSearchInput($event)"
+              (focus)="showSuggestions = suggestions.length > 0"
+              (blur)="hideSuggestionsDelayed()"
+            />
+            <ul class="suggestions" *ngIf="showSuggestions">
+              <li *ngFor="let item of suggestions" (mousedown)="applySuggestion(item)">
+                {{ item.label }}
+              </li>
+            </ul>
+          </div>
+          <button class="btn btn-main" (click)="searchSongs()">Search</button>
+        </div>
+      </div>
+
+      <div class="songs" *ngIf="songs.length; else noSongs">
+        <article class="song" *ngFor="let s of songs">
+          <div class="meta">
+            <h4>{{ s.title }}</h4>
+            <p>{{ s.artist || "Unknown artist" }}</p>
+          </div>
+          <div class="actions">
+            <button class="btn btn-play" [disabled]="!s.stream_url" (click)="play(s.stream_url)">
+              {{ s.stream_url ? "Play" : "No Preview" }}
+            </button>
+            <a class="btn btn-subtle" *ngIf="s.source !== 'local' && s.external_url" [href]="s.external_url" target="_blank" rel="noopener noreferrer">Open</a>
+            <select #playlistSelect (change)="addToPlaylist(+playlistSelect.value, s)">
+              <option value="0">Add to playlist</option>
+              <option *ngFor="let p of playlists" [value]="p.id">{{ p.name }}</option>
+            </select>
+          </div>
+        </article>
+      </div>
+      <ng-template #noSongs>
+        <p class="hint">No songs found yet. Upload a file to start.</p>
+      </ng-template>
+    </section>
+
+    <section class="card">
+      <h3>Create Playlist</h3>
+      <div class="search-box">
+        <input placeholder="Playlist name" [(ngModel)]="newPlaylist" />
+        <button class="btn btn-main" (click)="createPlaylist()">Create</button>
+      </div>
+    </section>
+  </main>
+
+  <ng-template #loginWall>
+    <main class="content login-wall">
+      <div class="wall-card">
+        <h2>Login Required</h2>
+        <p>Please login or register to access upload, search, player, and playlists.</p>
+      </div>
+    </main>
+  </ng-template>
+
+  <footer class="player" *ngIf="token">
+    <div class="player-meta">
+      <p class="now">Now Playing</p>
+      <p class="track">{{ currentUrl || currentEmbedUrl ? "Streaming selected track" : "Select a song to play" }}</p>
+    </div>
+    <audio *ngIf="currentUrl && !currentEmbedUrl" [src]="currentUrl" controls></audio>
+    <iframe
+      *ngIf="currentEmbedUrl"
+      [src]="currentEmbedUrl"
+      title="YouTube player"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen
+    ></iframe>
+  </footer>
+</div>

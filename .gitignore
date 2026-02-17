@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# env
+.env
+backend/.env
+frontend/.env
+
+# build output
+dist/
+coverage/
+
+# logs
+*.log
+npm-debug.log*
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# docker data
+backend/uploads/
